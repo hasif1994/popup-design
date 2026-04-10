@@ -21,7 +21,7 @@
     --danger: #c0392b;
     --danger-bg: #fdf0ee;
     --warning-bg: #fef9ee;
-    --shadow: 0 24px 60px rgba(26, 39, 68, 0.18), 0 8px 20px rgba(26,39,68,0.10);
+    --shadow: 0 24px 60px rgba(26,39,68,0.18), 0 8px 20px rgba(26,39,68,0.10);
     --radius: 14px;
   }
 
@@ -39,7 +39,6 @@
     padding: 40px 20px;
   }
 
-  /* Trigger Buttons */
   .trigger-btn {
     font-family: 'DM Sans', sans-serif;
     font-weight: 600;
@@ -55,47 +54,52 @@
     transition: all 0.2s ease;
     box-shadow: 0 4px 14px rgba(26,39,68,0.25);
   }
-  .trigger-btn:hover { background: var(--navy-light); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(26,39,68,0.32); }
+  .trigger-btn:hover { background: var(--navy-light); transform: translateY(-2px); }
 
-  /* Overlay */
   .overlay {
     display: none;
     position: fixed; inset: 0;
-    background: rgba(20, 28, 48, 0.55);
+    background: rgba(20,28,48,0.55);
     backdrop-filter: blur(4px);
     z-index: 100;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
-    padding: 20px;
-    animation: fadeIn 0.2s ease;
+    padding: 30px 20px;
+    overflow-y: auto;
   }
   .overlay.active { display: flex; }
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-  /* Modal */
   .modal {
     background: var(--cream);
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     width: 100%;
-    max-width: 430px;
+    max-width: 440px;
     overflow: hidden;
-    animation: slideUp 0.28s cubic-bezier(0.34, 1.36, 0.64, 1);
+    animation: slideUp 0.28s cubic-bezier(0.34,1.36,0.64,1);
     position: relative;
+    margin: auto;
   }
   @keyframes slideUp {
-    from { opacity: 0; transform: translateY(28px) scale(0.97); }
-    to   { opacity: 1; transform: translateY(0) scale(1); }
+    from { opacity:0; transform: translateY(28px) scale(0.97); }
+    to   { opacity:1; transform: translateY(0) scale(1); }
   }
 
-  /* Modal Header */
   .modal-header {
     background: var(--navy);
     padding: 20px 24px 18px;
     position: relative;
   }
+  .modal-header::after {
+    content: '';
+    display: block;
+    position: absolute;
+    bottom: 0; left: 24px;
+    width: 40px; height: 3px;
+    background: var(--gold);
+    border-radius: 2px 2px 0 0;
+  }
   .modal-header-label {
-    font-family: 'DM Sans', sans-serif;
     font-size: 10px;
     font-weight: 600;
     letter-spacing: 0.12em;
@@ -106,7 +110,7 @@
   .modal-header h2 {
     font-family: 'DM Serif Display', serif;
     font-size: 20px;
-    color: #ffffff;
+    color: #fff;
     font-weight: 400;
     line-height: 1.25;
   }
@@ -122,19 +126,17 @@
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     transition: all 0.15s;
-    line-height: 1;
   }
   .modal-close:hover { background: rgba(255,255,255,0.2); color: #fff; }
 
-  /* Modal Body */
-  .modal-body { padding: 22px 24px 0; }
+  .modal-body { padding: 20px 24px 0; }
 
-  /* Field Groups */
-  .field-group { margin-bottom: 16px; }
-  .field-group:last-of-type { margin-bottom: 0; }
+  .field-group { margin-bottom: 14px; }
 
   label {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 4px;
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.07em;
@@ -143,11 +145,24 @@
     margin-bottom: 6px;
   }
 
-  select, input[type="number"], input[type="text"], input[type="date"] {
+  .req { color: var(--danger); font-size: 13px; line-height: 1; }
+
+  .opt {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #b0a99e;
+    background: var(--warm-gray);
+    border-radius: 4px;
+    padding: 1px 5px;
+    margin-left: 2px;
+  }
+
+  input[type="number"], input[type="text"], input[type="date"] {
     width: 100%;
     font-family: 'DM Sans', sans-serif;
     font-size: 14px;
-    font-weight: 400;
     color: var(--text);
     background: #fff;
     border: 1.5px solid var(--border);
@@ -155,24 +170,17 @@
     padding: 10px 12px;
     outline: none;
     transition: border-color 0.15s, box-shadow 0.15s;
-    appearance: none;
     -webkit-appearance: none;
   }
-  select:focus, input:focus {
-    border-color: var(--gold);
-    box-shadow: 0 0 0 3px rgba(201,150,59,0.14);
-  }
-  /* Payment Mode toggle buttons */
-  .mode-btn-group {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
+  input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,150,59,0.14); }
+  input.invalid { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(192,57,43,0.12); }
+
+  .mode-btn-group { display: flex; gap: 7px; flex-wrap: wrap; }
   .mode-btn {
     font-family: 'DM Sans', sans-serif;
     font-size: 13px;
     font-weight: 500;
-    padding: 8px 16px;
+    padding: 8px 15px;
     border-radius: 8px;
     border: 1.5px solid var(--border);
     background: #fff;
@@ -181,31 +189,13 @@
     transition: all 0.15s ease;
     white-space: nowrap;
   }
-  .mode-btn:hover {
-    border-color: var(--gold);
-    color: var(--text);
-    background: var(--warning-bg);
-  }
-  .mode-btn.selected {
-    background: var(--navy);
-    border-color: var(--navy);
-    color: #fff;
-    box-shadow: 0 2px 8px rgba(26,39,68,0.22);
-  }
+  .mode-btn:hover { border-color: var(--gold); color: var(--text); background: var(--warning-bg); }
+  .mode-btn.selected { background: var(--navy); border-color: var(--navy); color: #fff; box-shadow: 0 2px 8px rgba(26,39,68,0.22); }
+  .mode-btn-group.invalid .mode-btn:not(.selected) { border-color: #f0b5ae; }
 
-  select {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7268' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 12px center;
-    padding-right: 34px;
-    cursor: pointer;
-  }
-
-  /* Read-only / non-editable */
   .field-readonly {
     display: flex;
     align-items: center;
-    gap: 8px;
     background: var(--warm-gray);
     border: 1.5px solid var(--border);
     border-radius: 8px;
@@ -216,24 +206,17 @@
     min-height: 42px;
   }
   .field-readonly .value { color: var(--navy); font-weight: 600; }
+  .balance-field { background: var(--success-bg); border-color: #a8d5b8; }
+  .balance-field .value { color: var(--success); }
 
-  /* Two-column row */
   .field-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
   .field-row .field-group { margin-bottom: 0; }
 
-  /* Divider */
-  .divider {
-    height: 1px;
-    background: var(--border);
-    margin: 18px 0 16px;
-  }
-
-  /* Checkbox row */
   .checkbox-row {
     display: flex;
     align-items: center;
@@ -243,30 +226,28 @@
     border: 1.5px solid #f0d98c;
     border-radius: 8px;
     cursor: pointer;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
-  .checkbox-row input[type="checkbox"] {
-    width: 17px; height: 17px;
-    accent-color: var(--gold);
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  .checkbox-row span {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text);
-    user-select: none;
-  }
+  .checkbox-row input[type="checkbox"] { width:17px; height:17px; accent-color: var(--gold); cursor:pointer; flex-shrink:0; }
+  .checkbox-row span { font-size:13px; font-weight:500; color:var(--text); user-select:none; }
 
-  /* Balance auto field */
-  .balance-field {
-    background: var(--success-bg);
-    border-color: #a8d5b8;
-    color: var(--success);
+  /* Section separator */
+  .section-sep {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 18px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
-  .balance-field .value { color: var(--success); }
+  .section-sep::after { content:''; flex:1; height:1px; background:var(--border); }
 
-  /* Status badge */
+  .err-hint { font-size:11px; color:var(--danger); margin-top:4px; display:none; }
+  .err-hint.show { display:block; }
+
   .status-badge {
     display: inline-flex;
     align-items: center;
@@ -279,29 +260,20 @@
     pointer-events: none;
     user-select: none;
   }
-  .status-badge::before {
-    content: '';
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-  .status-subscribed { background: var(--success-bg); color: var(--success); border: 1.5px solid #a8d5b8; }
+  .status-badge::before { content:''; width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+  .status-subscribed { background: var(--success-bg); color: var(--success); border:1.5px solid #a8d5b8; }
   .status-subscribed::before { background: var(--success); box-shadow: 0 0 0 2px rgba(45,122,79,0.25); }
-  .status-not-subscribed { background: var(--danger-bg); color: var(--danger); border: 1.5px solid #f0b5ae; }
+  .status-not-subscribed { background: var(--danger-bg); color: var(--danger); border:1.5px solid #f0b5ae; }
   .status-not-subscribed::before { background: var(--danger); }
+  .status-field-wrap { display:flex; align-items:center; min-height:42px; }
 
-  .status-field-wrap {
-    display: flex;
-    align-items: center;
-    min-height: 42px;
-  }
+  .divider { height:1px; background:var(--border); margin:16px 0 0; }
 
-  /* Footer */
   .modal-footer {
     display: flex;
     gap: 10px;
     justify-content: flex-end;
-    padding: 18px 24px 22px;
+    padding: 16px 24px 20px;
   }
   .btn {
     font-family: 'DM Sans', sans-serif;
@@ -314,36 +286,16 @@
     letter-spacing: 0.03em;
     transition: all 0.15s ease;
   }
-  .btn-ghost {
-    background: transparent;
-    border: 1.5px solid var(--border);
-    color: var(--text-muted);
-  }
-  .btn-ghost:hover { border-color: #bbb5ab; color: var(--text); background: var(--warm-gray); }
-  .btn-primary {
-    background: var(--navy);
-    color: #fff;
-    box-shadow: 0 3px 10px rgba(26,39,68,0.22);
-  }
-  .btn-primary:hover { background: var(--navy-light); box-shadow: 0 4px 14px rgba(26,39,68,0.30); }
-
-  /* Gold accent strip at bottom of header */
-  .modal-header::after {
-    content: '';
-    display: block;
-    position: absolute;
-    bottom: 0; left: 24px;
-    width: 40px; height: 3px;
-    background: var(--gold);
-    border-radius: 2px 2px 0 0;
-  }
+  .btn-ghost { background:transparent; border:1.5px solid var(--border); color:var(--text-muted); }
+  .btn-ghost:hover { border-color:#bbb5ab; color:var(--text); background:var(--warm-gray); }
+  .btn-primary { background:var(--navy); color:#fff; box-shadow:0 3px 10px rgba(26,39,68,0.22); }
+  .btn-primary:hover { background:var(--navy-light); }
 </style>
 </head>
 <body>
 
-<!-- Trigger Buttons -->
-<button class="trigger-btn" onclick="openModal('payment-modal')">💳 Payment Popup</button>
-<button class="trigger-btn" onclick="openModal('subscription-modal')">📋 Subscription Popup</button>
+<button class="trigger-btn" onclick="openModal('payment-modal')">Payment Popup</button>
+<button class="trigger-btn" onclick="openModal('subscription-modal')">Subscription Popup</button>
 
 <!-- ===== POPUP 1: Payment ===== -->
 <div class="overlay" id="payment-modal">
@@ -358,7 +310,7 @@
 
       <!-- Payment Mode -->
       <div class="field-group">
-        <label>Payment Mode</label>
+        <label>Payment Mode <span class="req">*</span></label>
         <div class="mode-btn-group" id="payment-mode-group">
           <button type="button" class="mode-btn" data-value="Cash" onclick="selectMode(this)">Cash</button>
           <button type="button" class="mode-btn" data-value="Cheque" onclick="selectMode(this)">Cheque</button>
@@ -366,6 +318,7 @@
           <button type="button" class="mode-btn" data-value="Other" onclick="selectMode(this)">Other</button>
         </div>
         <input type="text" id="mode-other-input" placeholder="Specify payment mode…" style="display:none;margin-top:8px;">
+        <div class="err-hint" id="mode-err">Please select a payment mode.</div>
       </div>
 
       <!-- Mark as Paid -->
@@ -377,37 +330,47 @@
       <!-- Amount Paid + Total Dues -->
       <div class="field-row">
         <div class="field-group">
-          <label>Amount Paid</label>
+          <label>Amount Paid <span class="req">*</span></label>
           <input type="number" id="amount-paid" placeholder="0.00" min="0" oninput="calcBalance()">
+          <div class="err-hint" id="amount-err">Please enter amount paid.</div>
         </div>
         <div class="field-group">
           <label>Total Dues</label>
-          <div class="field-readonly">
-            <span class="value" id="total-dues-display">$5,000.00</span>
-          </div>
+          <div class="field-readonly"><span class="value" id="total-dues-display">$5,000.00</span></div>
         </div>
       </div>
 
       <!-- Balance Dues -->
       <div class="field-group">
-        <label>Balance Dues <span style="font-size:10px;color:var(--gold);font-weight:400;letter-spacing:0">(auto-calculated)</span></label>
-        <div class="field-readonly balance-field">
-          <span class="value" id="balance-display">$5,000.00</span>
-        </div>
+        <label>Balance Dues <span style="font-size:9px;color:var(--gold);font-weight:500;letter-spacing:0;text-transform:none;">auto-calculated</span></label>
+        <div class="field-readonly balance-field"><span class="value" id="balance-display">$5,000.00</span></div>
       </div>
 
-      <!-- Notes -->
-      <div class="field-group" style="margin-bottom:0">
-        <label>Notes <span style="font-size:10px;font-weight:400;text-transform:none;letter-spacing:0">Transaction ID, Cheque No. etc.</span></label>
-        <input type="text" placeholder="e.g. TXN-2024-00412">
+      <!-- Notes section -->
+      <div class="section-sep">Notes</div>
+
+      <div class="field-group">
+        <label>Transaction ID, Cheque No. etc. <span class="opt">optional</span></label>
+        <input type="text" placeholder="e.g. TXN-2024-00412 / CHQ-00871">
+      </div>
+
+      <div class="field-row" style="margin-bottom:0;">
+        <div class="field-group">
+          <label>Notes to Admin <span class="opt">optional</span></label>
+          <input type="text" placeholder="Internal note…">
+        </div>
+        <div class="field-group">
+          <label>Notes to Accounting <span class="opt">optional</span></label>
+          <input type="text" placeholder="Accounting note…">
+        </div>
       </div>
 
     </div>
 
-    <div class="divider" style="margin: 18px 24px 0;"></div>
+    <div class="divider" style="margin:16px 24px 0;"></div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('payment-modal')">Cancel</button>
-      <button class="btn btn-primary">Save Payment</button>
+      <button class="btn btn-primary" onclick="savePayment()">Save Payment</button>
     </div>
   </div>
 </div>
@@ -423,7 +386,7 @@
 
     <div class="modal-body">
 
-      <!-- Subscription Status -->
+      <!-- Status -->
       <div class="field-group">
         <label>Current Subscription Status</label>
         <div class="status-field-wrap">
@@ -431,44 +394,106 @@
         </div>
       </div>
 
-      <!-- Start & End Dates — prefilled when subscribed, editable -->
+      <!-- Start & End (required, prefilled) -->
       <div class="field-row">
         <div class="field-group">
-          <label>Subscription Start</label>
+          <label>Subscription Start <span class="req">*</span></label>
           <input type="date" id="sub-start" value="2025-01-01">
+          <div class="err-hint" id="start-err">Required.</div>
         </div>
         <div class="field-group">
-          <label>Subscription End</label>
+          <label>Subscription End <span class="req">*</span></label>
           <input type="date" id="sub-end" value="2026-01-01">
+          <div class="err-hint" id="end-err">Required.</div>
         </div>
       </div>
 
-      <!-- Notes -->
-      <div class="field-group" style="margin-bottom:0">
-        <label>Notes <span style="font-size:10px;font-weight:400;text-transform:none;letter-spacing:0">Transaction ID, Cheque No. etc.</span></label>
+      <!-- Notes section -->
+      <div class="section-sep">Notes</div>
+
+      <div class="field-group">
+        <label>Transaction ID, Cheque No. etc. <span class="opt">optional</span></label>
         <input type="text" placeholder="e.g. CHQ-00871 / Ref: NEFT2024">
+      </div>
+
+      <div class="field-row" style="margin-bottom:0;">
+        <div class="field-group">
+          <label>Notes to Admin <span class="opt">optional</span></label>
+          <input type="text" placeholder="Internal note…">
+        </div>
+        <div class="field-group">
+          <label>Notes to Accounting <span class="opt">optional</span></label>
+          <input type="text" placeholder="Accounting note…">
+        </div>
       </div>
 
     </div>
 
-    <div class="divider" style="margin: 18px 24px 0;"></div>
+    <div class="divider" style="margin:16px 24px 0;"></div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('subscription-modal')">Cancel</button>
-      <button class="btn btn-primary">Save</button>
+      <button class="btn btn-primary" onclick="saveSubscription()">Save</button>
     </div>
   </div>
 </div>
 
 <script>
+  const TOTAL_DUES = 5000;
+  let selectedMode = null;
+
   function selectMode(btn) {
     document.querySelectorAll('#payment-mode-group .mode-btn').forEach(b => b.classList.remove('selected'));
     btn.classList.add('selected');
+    selectedMode = btn.dataset.value;
+    document.getElementById('payment-mode-group').classList.remove('invalid');
+    document.getElementById('mode-err').classList.remove('show');
     const other = document.getElementById('mode-other-input');
-    other.style.display = btn.dataset.value === 'Other' ? 'block' : 'none';
-    if (btn.dataset.value !== 'Other') other.value = '';
+    other.style.display = selectedMode === 'Other' ? 'block' : 'none';
+    if (selectedMode !== 'Other') other.value = '';
   }
 
-  const TOTAL_DUES = 5000;
+  function calcBalance() {
+    const paid = parseFloat(document.getElementById('amount-paid').value) || 0;
+    const balance = Math.max(TOTAL_DUES - paid, 0);
+    const fmt = v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2 });
+    document.getElementById('balance-display').textContent = fmt(balance);
+    if (paid > 0) {
+      document.getElementById('amount-paid').classList.remove('invalid');
+      document.getElementById('amount-err').classList.remove('show');
+    }
+  }
+
+  function savePayment() {
+    let valid = true;
+    if (!selectedMode) {
+      document.getElementById('payment-mode-group').classList.add('invalid');
+      document.getElementById('mode-err').classList.add('show');
+      valid = false;
+    }
+    const amt = document.getElementById('amount-paid').value;
+    if (!amt || parseFloat(amt) <= 0) {
+      document.getElementById('amount-paid').classList.add('invalid');
+      document.getElementById('amount-err').classList.add('show');
+      valid = false;
+    }
+    if (valid) { alert('Payment saved!'); closeModal('payment-modal'); }
+  }
+
+  function saveSubscription() {
+    let valid = true;
+    ['sub-start','sub-end'].forEach((id, i) => {
+      const errId = ['start-err','end-err'][i];
+      if (!document.getElementById(id).value) {
+        document.getElementById(id).classList.add('invalid');
+        document.getElementById(errId).classList.add('show');
+        valid = false;
+      } else {
+        document.getElementById(id).classList.remove('invalid');
+        document.getElementById(errId).classList.remove('show');
+      }
+    });
+    if (valid) { alert('Subscription saved!'); closeModal('subscription-modal'); }
+  }
 
   function openModal(id) {
     document.getElementById(id).classList.add('active');
@@ -479,25 +504,13 @@
     document.body.style.overflow = '';
   }
 
-  // Close on overlay click
-  document.querySelectorAll('.overlay').forEach(overlay => {
-    overlay.addEventListener('click', e => {
-      if (e.target === overlay) closeModal(overlay.id);
-    });
+  document.querySelectorAll('.overlay').forEach(o => {
+    o.addEventListener('click', e => { if (e.target === o) closeModal(o.id); });
   });
-
-  // Close on Escape
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape')
       document.querySelectorAll('.overlay.active').forEach(o => closeModal(o.id));
   });
-
-  function calcBalance() {
-    const paid = parseFloat(document.getElementById('amount-paid').value) || 0;
-    const balance = Math.max(TOTAL_DUES - paid, 0);
-    const fmt = v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2 });
-    document.getElementById('balance-display').textContent = fmt(balance);
-  }
 </script>
 </body>
 </html>
