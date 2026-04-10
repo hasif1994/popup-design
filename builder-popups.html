@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Builder Popups</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1a2744;
+    --navy-light: #243255;
+    --gold: #c9963b;
+    --gold-light: #e8b86d;
+    --cream: #faf8f4;
+    --warm-gray: #f0ece4;
+    --border: #ddd8cf;
+    --text: #2c2c2c;
+    --text-muted: #7a7268;
+    --success: #2d7a4f;
+    --success-bg: #e8f5ee;
+    --danger: #c0392b;
+    --danger-bg: #fdf0ee;
+    --warning-bg: #fef9ee;
+    --shadow: 0 24px 60px rgba(26, 39, 68, 0.18), 0 8px 20px rgba(26,39,68,0.10);
+    --radius: 14px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: linear-gradient(135deg, #e8e4dc 0%, #d4cfc5 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 40px 20px;
+  }
+
+  /* Trigger Buttons */
+  .trigger-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: var(--navy);
+    color: #fff;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 14px rgba(26,39,68,0.25);
+  }
+  .trigger-btn:hover { background: var(--navy-light); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(26,39,68,0.32); }
+
+  /* Overlay */
+  .overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(20, 28, 48, 0.55);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.2s ease;
+  }
+  .overlay.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* Modal */
+  .modal {
+    background: var(--cream);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 430px;
+    overflow: hidden;
+    animation: slideUp 0.28s cubic-bezier(0.34, 1.36, 0.64, 1);
+    position: relative;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(28px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Modal Header */
+  .modal-header {
+    background: var(--navy);
+    padding: 20px 24px 18px;
+    position: relative;
+  }
+  .modal-header-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    margin-bottom: 4px;
+  }
+  .modal-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: #ffffff;
+    font-weight: 400;
+    line-height: 1.25;
+  }
+  .modal-close {
+    position: absolute;
+    top: 16px; right: 18px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: rgba(255,255,255,0.7);
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    line-height: 1;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+  /* Modal Body */
+  .modal-body { padding: 22px 24px 0; }
+
+  /* Field Groups */
+  .field-group { margin-bottom: 16px; }
+  .field-group:last-of-type { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  select, input[type="number"], input[type="text"], input[type="date"] {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text);
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  select:focus, input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,150,59,0.14);
+  }
+  /* Payment Mode toggle buttons */
+  .mode-btn-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .mode-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .mode-btn:hover {
+    border-color: var(--gold);
+    color: var(--text);
+    background: var(--warning-bg);
+  }
+  .mode-btn.selected {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(26,39,68,0.22);
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7268' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 34px;
+    cursor: pointer;
+  }
+
+  /* Read-only / non-editable */
+  .field-readonly {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--warm-gray);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    min-height: 42px;
+  }
+  .field-readonly .value { color: var(--navy); font-weight: 600; }
+
+  /* Two-column row */
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .field-row .field-group { margin-bottom: 0; }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 18px 0 16px;
+  }
+
+  /* Checkbox row */
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--warning-bg);
+    border: 1.5px solid #f0d98c;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 16px;
+  }
+  .checkbox-row input[type="checkbox"] {
+    width: 17px; height: 17px;
+    accent-color: var(--gold);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .checkbox-row span {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    user-select: none;
+  }
+
+  /* Balance auto field */
+  .balance-field {
+    background: var(--success-bg);
+    border-color: #a8d5b8;
+    color: var(--success);
+  }
+  .balance-field .value { color: var(--success); }
+
+  /* Status badge */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+    user-select: none;
+  }
+  .status-badge::before {
+    content: '';
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .status-subscribed { background: var(--success-bg); color: var(--success); border: 1.5px solid #a8d5b8; }
+  .status-subscribed::before { background: var(--success); box-shadow: 0 0 0 2px rgba(45,122,79,0.25); }
+  .status-not-subscribed { background: var(--danger-bg); color: var(--danger); border: 1.5px solid #f0b5ae; }
+  .status-not-subscribed::before { background: var(--danger); }
+
+  .status-field-wrap {
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+  }
+
+  /* Footer */
+  .modal-footer {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    padding: 18px 24px 22px;
+  }
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 22px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.03em;
+    transition: all 0.15s ease;
+  }
+  .btn-ghost {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--text-muted);
+  }
+  .btn-ghost:hover { border-color: #bbb5ab; color: var(--text); background: var(--warm-gray); }
+  .btn-primary {
+    background: var(--navy);
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(26,39,68,0.22);
+  }
+  .btn-primary:hover { background: var(--navy-light); box-shadow: 0 4px 14px rgba(26,39,68,0.30); }
+
+  /* Gold accent strip at bottom of header */
+  .modal-header::after {
+    content: '';
+    display: block;
+    position: absolute;
+    bottom: 0; left: 24px;
+    width: 40px; height: 3px;
+    background: var(--gold);
+    border-radius: 2px 2px 0 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- Trigger Buttons -->
+<button class="trigger-btn" onclick="openModal('payment-modal')">💳 Payment Popup</button>
+<button class="trigger-btn" onclick="openModal('subscription-modal')">📋 Subscription Popup</button>
+
+<!-- ===== POPUP 1: Payment ===== -->
+<div class="overlay" id="payment-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-label">Payment Entry</div>
+      <h2>Assigned Builder: XYZ Builder</h2>
+      <button class="modal-close" onclick="closeModal('payment-modal')">&#x2715;</button>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- Payment Mode -->
+      <div class="field-group">
+        <label>Payment Mode</label>
+        <div class="mode-btn-group" id="payment-mode-group">
+          <button type="button" class="mode-btn" data-value="Cash" onclick="selectMode(this)">Cash</button>
+          <button type="button" class="mode-btn" data-value="Cheque" onclick="selectMode(this)">Cheque</button>
+          <button type="button" class="mode-btn" data-value="Bank Transfer" onclick="selectMode(this)">Bank Transfer</button>
+          <button type="button" class="mode-btn" data-value="Other" onclick="selectMode(this)">Other</button>
+        </div>
+        <input type="text" id="mode-other-input" placeholder="Specify payment mode…" style="display:none;margin-top:8px;">
+      </div>
+
+      <!-- Mark as Paid -->
+      <label class="checkbox-row" for="mark-paid">
+        <input type="checkbox" id="mark-paid">
+        <span>Mark as Paid</span>
+      </label>
+
+      <!-- Amount Paid + Total Dues -->
+      <div class="field-row">
+        <div class="field-group">
+          <label>Amount Paid</label>
+          <input type="number" id="amount-paid" placeholder="0.00" min="0" oninput="calcBalance()">
+        </div>
+        <div class="field-group">
+          <label>Total Dues</label>
+          <div class="field-readonly">
+            <span class="value" id="total-dues-display">$5,000.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Balance Dues -->
+      <div class="field-group">
+        <label>Balance Dues <span style="font-size:10px;color:var(--gold);font-weight:400;letter-spacing:0">(auto-calculated)</span></label>
+        <div class="field-readonly balance-field">
+          <span class="value" id="balance-display">$5,000.00</span>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="field-group" style="margin-bottom:0">
+        <label>Notes <span style="font-size:10px;font-weight:400;text-transform:none;letter-spacing:0">Transaction ID, Cheque No. etc.</span></label>
+        <input type="text" placeholder="e.g. TXN-2024-00412">
+      </div>
+
+    </div>
+
+    <div class="divider" style="margin: 18px 24px 0;"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('payment-modal')">Cancel</button>
+      <button class="btn btn-primary">Save Payment</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== POPUP 2: Subscription ===== -->
+<div class="overlay" id="subscription-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-label">Subscription Management</div>
+      <h2>XYZ Builder</h2>
+      <button class="modal-close" onclick="closeModal('subscription-modal')">&#x2715;</button>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- Subscription Status -->
+      <div class="field-group">
+        <label>Current Subscription Status</label>
+        <div class="status-field-wrap">
+          <span class="status-badge status-subscribed">Subscribed</span>
+        </div>
+      </div>
+
+      <!-- Start & End Dates — prefilled when subscribed, editable -->
+      <div class="field-row">
+        <div class="field-group">
+          <label>Subscription Start</label>
+          <input type="date" id="sub-start" value="2025-01-01">
+        </div>
+        <div class="field-group">
+          <label>Subscription End</label>
+          <input type="date" id="sub-end" value="2026-01-01">
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="field-group" style="margin-bottom:0">
+        <label>Notes <span style="font-size:10px;font-weight:400;text-transform:none;letter-spacing:0">Transaction ID, Cheque No. etc.</span></label>
+        <input type="text" placeholder="e.g. CHQ-00871 / Ref: NEFT2024">
+      </div>
+
+    </div>
+
+    <div class="divider" style="margin: 18px 24px 0;"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('subscription-modal')">Cancel</button>
+      <button class="btn btn-primary">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function selectMode(btn) {
+    document.querySelectorAll('#payment-mode-group .mode-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    const other = document.getElementById('mode-other-input');
+    other.style.display = btn.dataset.value === 'Other' ? 'block' : 'none';
+    if (btn.dataset.value !== 'Other') other.value = '';
+  }
+
+  const TOTAL_DUES = 5000;
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  // Close on overlay click
+  document.querySelectorAll('.overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) closeModal(overlay.id);
+    });
+  });
+
+  // Close on Escape
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape')
+      document.querySelectorAll('.overlay.active').forEach(o => closeModal(o.id));
+  });
+
+  function calcBalance() {
+    const paid = parseFloat(document.getElementById('amount-paid').value) || 0;
+    const balance = Math.max(TOTAL_DUES - paid, 0);
+    const fmt = v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2 });
+    document.getElementById('balance-display').textContent = fmt(balance);
+  }
+</script>
+</body>
+</html>
